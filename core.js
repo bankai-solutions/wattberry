@@ -2,7 +2,7 @@
    Пробите са в vectors.json (node next/test.js). Точка: [t секунди, процент, на зарядно 0/1, гореща 0/1]. tz: отместване от UTC в секунди. */
 (function (root) {
   'use strict';
-  const H = 3600, D = 86400, GAP = 6 * H;
+  const H = 3600, D = 86400, GAP = 6 * H; let AWAKE = GAP;
   const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
   const quant = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
   const hourOf = (t, tz) => Math.floor((((t + tz) % D) + D) % D / H);
@@ -14,7 +14,7 @@
       const a = pts[i - 1], b = pts[i], dt = b[0] - a[0];
       if (a[0] < now - days * D || b[0] > now) continue;
       if (first === null) first = a[0]; last = b[0];
-      if (a[2] || b[2] || dt <= 0 || dt > GAP || b[1] > a[1]) continue;
+      if (a[2] || b[2] || dt <= 0 || dt > AWAKE || b[1] > a[1]) continue;
       const dp = a[1] - b[1]; T += dt; P += dp;
       const k = Math.floor((a[0] + tz) / D), x = day[k] || (day[k] = [0, 0]); x[0] += dt; x[1] += dp;
       for (let t = a[0]; t < b[0];) { const e = Math.min(b[0], (Math.floor((t + tz) / H) + 1) * H - tz), h = hourOf(t, tz); time[h] += e - t; drop[h] += dp * (e - t) / dt; t = e; }
@@ -40,7 +40,7 @@
     const p = pts.filter(x => x[0] >= from && x[0] <= to); let T = 0, P = 0, high = 0, hot = 0, lows = 0, charges = 0; const days = new Set();
     for (let i = 1; i < p.length; i++) {
       const a = p[i - 1], b = p[i], dt = Math.min(b[0] - a[0], GAP); days.add(Math.floor(a[0] / D));
-      if (!a[2] && !b[2] && b[1] <= a[1] && b[0] - a[0] <= GAP) { T += dt; P += a[1] - b[1]; }
+      if (!a[2] && !b[2] && b[1] <= a[1] && b[0] - a[0] <= AWAKE) { T += dt; P += a[1] - b[1]; }
       // Едно мерене не важи за целия отрязък: пълна, докато и следващото е такова; гореща най-много час.
       if (a[2] && a[1] >= 90) high += b[2] && b[1] >= 90 ? dt : Math.min(dt, H / 2); if (a[3]) hot += Math.min(dt, b[3] ? H : H / 2);
       if (b[2] && !a[2]) charges++; if (b[1] < 10 && a[1] >= 10) lows++;
@@ -158,6 +158,8 @@
     return M;
   }
 
-  const api = { rates, lasts, stats, week, care, month, compare, replace, charger, spike, pace, recent, pack, unpack, qr, med };
+  /** Компютрите пишат на всеки няколко минути, докато са будни: по-дълга пауза е сън и не е време на батерия. Телефоните остават на 6 часа. */
+  const awake = s => { AWAKE = Math.min(GAP, s); };
+  const api = { awake, rates, lasts, stats, week, care, month, compare, replace, charger, spike, pace, recent, pack, unpack, qr, med };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WBNext = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
