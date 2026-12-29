@@ -173,7 +173,8 @@ footer{display:grid;gap:16px;justify-items:center;text-align:center;padding:44px
 em{font-style:normal;color:#A9BBFF}[data-theme=light] em{color:#5250D8}
 
 main{overflow-x:clip}
-@media (max-width:460px){.doc h1{font-size:clamp(27px,8.4vw,38px)}.btn{white-space:normal;text-align:center}.tk{padding-inline:22px}.tk ul{grid-template-columns:minmax(0,1fr)}.tk table{font-size:14px}}
+@media (max-width:460px){.doc h1{font-size:clamp(27px,8.4vw,38px)}.btn{white-space:normal;text-align:center}.tk{padding-inline:22px}.tk ul{grid-template-columns:minmax(0,1fr)}.tk table{font-size:13px}.tk table :is(th,td){padding:11px 3px}.tk table tr>:first-child{padding-inline-start:0}.tk table thead th{font-size:11.5px;letter-spacing:-.01em}.tk table small{font-size:11px}}
+@media (max-width:350px){.tk{padding-inline:14px}.tk table{font-size:12px}.tk table thead th{font-size:10.5px}.tk table :is(th,td){padding-inline:2px}}
 
 /* японски, корейски, китайски: думите не се режат по средата (местата за пренасяне са <wbr> от make.py) */
 [lang=ko]{word-break:keep-all;overflow-wrap:anywhere}:is([lang=ja],[lang^=zh]) :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
